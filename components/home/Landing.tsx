@@ -1,6 +1,17 @@
 import Link from "next/link";
 import { Eyebrow, Icon, type IconName } from "@/components/ui";
 import { button, card } from "@/components/ui/styles";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  inLanguage: "en-IN",
+  audience: { "@type": "EducationalAudience", educationalRole: "student" },
+};
 
 const ROUNDS = [
   { title: "Aptitude test", description: "Quant, logical reasoning, verbal" },
@@ -30,6 +41,10 @@ const AUDIENCES: { icon: IconName; title: string; body: string }[] = [
 export default function Landing() {
   return (
     <div className="overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       {/* Hero */}
       <section className="relative">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -58,7 +73,13 @@ export default function Landing() {
                 I already have one
               </Link>
             </div>
-            <p className="mt-4 text-xs text-muted">Requires your official @sjec.ac.in email.</p>
+            <p className="mt-4 text-xs text-muted">
+              Requires your official @sjec.ac.in email. New to placements?{" "}
+              <Link href="/guide" className="font-semibold text-primary hover:underline">
+                Read Placement 101
+              </Link>{" "}
+              — no account needed.
+            </p>
           </div>
 
           {/* What a drive looks like */}

@@ -2,6 +2,8 @@ import Dashboard from "@/components/home/Dashboard";
 import Landing from "@/components/home/Landing";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function HomePage() {
   const supabase = await createClient();
   const {

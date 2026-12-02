@@ -5,6 +5,8 @@ import { Alert, EmptyState, Icon, PageHeader, PageShell } from "@/components/ui"
 import { button, card } from "@/components/ui/styles";
 import ExperienceForm, { type DriveOption } from "./ExperienceForm";
 
+export const metadata = { title: "Share your experience" };
+
 type Props = {
   searchParams: Promise<{ drive?: string }>;
 };

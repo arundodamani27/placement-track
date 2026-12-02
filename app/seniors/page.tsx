@@ -6,6 +6,8 @@ import { BRANCHES } from "@/lib/constants";
 import { PROFILE_COLUMNS, batchLabel, displayName, type Profile } from "@/lib/queries/profiles";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = { title: "Seniors directory" };
+
 type Props = {
   searchParams: Promise<{ q?: string; branch?: string; all?: string }>;
 };

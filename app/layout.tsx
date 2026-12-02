@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 
 import Navbar from "@/components/layout/Navbar";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 import "./globals.css";
@@ -18,8 +19,35 @@ const code = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PlacementTrack — Your campus placement companion",
-  description: "An exclusive placement knowledge platform for SJEC students.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME} — Campus placement prep for SJEC students`,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "SJEC placements",
+    "St Joseph Engineering College placements",
+    "campus placement preparation",
+    "interview experiences",
+    "placement drives",
+    "aptitude test",
+    "first year placement guide",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — Campus placement prep for SJEC students`,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} — Campus placement prep for SJEC students`,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 const footerLinks = {

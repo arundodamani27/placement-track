@@ -1,6 +1,8 @@
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import { getAdminOrRedirect } from "@/lib/supabase/admin";
 
+export const metadata = { title: "Admin", robots: { index: false } };
+
 export default async function AdminLayout({
   children,
 }: {

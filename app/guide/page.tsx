@@ -1,10 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Icon, PageHeader, PageShell } from "@/components/ui";
 import { button, card, textLink } from "@/components/ui/styles";
 
-export const metadata = {
-  title: "Placement 101 — PlacementTrack",
-  description: "A first-year's guide to campus placements.",
+export const metadata: Metadata = {
+  title: "Placement 101: a first-year's guide to campus placements",
+  description:
+    "How campus placements work for engineering students: when they happen, common eligibility rules, the aptitude, coding, technical and HR rounds, and what to work on in each year of college.",
+  alternates: { canonical: "/guide" },
+  openGraph: {
+    title: "Placement 101: a first-year's guide to campus placements",
+    description: "When placements happen, the rounds you'll face, and what to do in each year of college.",
+    url: "/guide",
+    type: "article",
+  },
 };
 
 const sections = [

@@ -6,6 +6,8 @@ import { PageHeader, PageShell } from "@/components/ui";
 import { button, card } from "@/components/ui/styles";
 import ProfileForm from "./ProfileForm";
 
+export const metadata = { title: "My profile" };
+
 export default async function MyProfilePage() {
   const supabase = await createClient();
   const {

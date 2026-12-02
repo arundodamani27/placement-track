@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { one } from "@/lib/utils";
 import DrivesDirectory, { type DriveRow } from "./DrivesDirectory";
 
+export const metadata = { title: "Recruitment drives" };
+
 type Props = { searchParams: Promise<{ q?: string }> };
 
 export default async function DrivesPage({ searchParams }: Props) {

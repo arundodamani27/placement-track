@@ -4,6 +4,8 @@ import { button } from "@/components/ui/styles";
 import { createClient } from "@/lib/supabase/server";
 import CompaniesDirectory, { type CompanyRow } from "./CompaniesDirectory";
 
+export const metadata = { title: "Companies" };
+
 type Props = { searchParams: Promise<{ q?: string }> };
 
 export default async function CompaniesPage({ searchParams }: Props) {
