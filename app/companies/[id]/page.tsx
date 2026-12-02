@@ -1,34 +1,19 @@
-
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Badge, EmptyState, Icon, PageHeader, PageShell, SectionHeading, Stat } from "@/components/ui";
+import { button, cardInteractive } from "@/components/ui/styles";
 import { createClient } from "@/lib/supabase/server";
+import { formatDate } from "@/lib/utils";
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
+type Props = { params: Promise<{ id: string }> };
 
 export default async function CompanyPage({ params }: Props) {
   const { id } = await params;
   const supabase = await createClient();
 
-  // Fetch the approved company and its approved placement drives.
   const { data: company, error } = await supabase
     .from("companies")
-    .select(`
-      id,
-      name,
-      website,
-      description,
-      drives (
-        id,
-        role,
-        package,
-        eligibility,
-        drive_date,
-        selection_process,
-        status
-      )
-    `)
+    .select("id, name, website, description, drives ( id, role, package, eligibility, drive_date, status )")
     .eq("id", id)
     .eq("status", "approved")
     .eq("drives.status", "approved")
@@ -38,211 +23,104 @@ export default async function CompanyPage({ params }: Props) {
     console.error("Company query failed:", error.message);
     throw new Error("Unable to load company details.");
   }
+  if (!company) notFound();
 
-  if (!company) {
-    notFound();
-  }
+  const drives = [...(company.drives ?? [])].sort((a, b) =>
+    (b.drive_date ?? "").localeCompare(a.drive_date ?? ""),
+  );
 
-  const drives = company.drives ?? [];
-
-  // Fetch approved experiences for these drives.
-  const driveIds = drives.map((drive) => drive.id);
-  let experienceCount = 0;
-
-  if (driveIds.length > 0) {
-    const { count, error: experienceError } = await supabase
+  // Approved experiences per drive.
+  const perDrive = new Map<string, number>();
+  if (drives.length > 0) {
+    const { data } = await supabase
       .from("experiences")
-      .select("id", { count: "exact", head: true })
-      .in("drive_id", driveIds)
+      .select("drive_id")
+      .in("drive_id", drives.map((d) => d.id))
       .eq("status", "approved");
-
-    if (experienceError) {
-      console.error(
-        "Experience count query failed:",
-        experienceError.message,
-      );
-    } else {
-      experienceCount = count ?? 0;
-    }
+    for (const row of data ?? []) perDrive.set(row.drive_id, (perDrive.get(row.drive_id) ?? 0) + 1);
   }
+  const experienceCount = [...perDrive.values()].reduce((a, b) => a + b, 0);
+  const years = new Set(drives.map((d) => d.drive_date?.slice(0, 4)).filter(Boolean));
+
+  const website = company.website
+    ? company.website.startsWith("http") ? company.website : `https://${company.website}`
+    : null;
 
   return (
-    <main className="min-h-screen bg-background">
-      <section className="mx-auto max-w-5xl px-5 py-12 sm:px-8 md:py-20">
-        {/* Back navigation */}
-        <Link
-          href="/companies"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-        >
-          <span aria-hidden="true">←</span>
-          All companies
-        </Link>
+    <PageShell>
+      <PageHeader
+        back={{ href: "/companies", label: "All companies" }}
+        eyebrow="Company"
+        title={company.name}
+        description={company.description || "Recruitment history at SJEC."}
+        actions={
+          <>
+            {website && (
+              <a href={website} target="_blank" rel="noopener noreferrer" className={button("secondary")}>
+                Website ↗
+              </a>
+            )}
+            <Link href="/submit/drive" className={button("primary")}>
+              <Icon name="plus" className="size-4" /> Add a drive
+            </Link>
+          </>
+        }
+      />
 
-        {/* Company profile */}
-        <div className="mt-10 border-b border-border pb-10">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Company profile
-          </p>
+      <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-5">
+        <Stat value={drives.length} label={drives.length === 1 ? "Drive" : "Drives"} />
+        <Stat value={experienceCount} label="Experiences" />
+        <Stat value={years.size} label={years.size === 1 ? "Year visited" : "Years visited"} />
+      </div>
 
-          <h1 className="mt-3 font-(family-name:--font-display) text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-            {company.name}
-          </h1>
-
-          <p className="mt-4 max-w-3xl text-base leading-8 text-muted sm:text-lg">
-            {company.description ||
-              "Company information and recruitment opportunities."}
-          </p>
-
-          {company.website && (
-            <a
-              href={
-                company.website.startsWith("http")
-                  ? company.website
-                  : `https://${company.website}`
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-hover hover:underline"
+      <section className="mt-12">
+        <SectionHeading title="Placement drives" description="Newest first. Open a drive to read seniors' experiences." />
+        {drives.length === 0 ? (
+          <div className="mt-5">
+            <EmptyState
+              icon={<Icon name="calendar" />}
+              title="No drives logged yet"
+              action={<Link href="/submit/drive" className={button("primary")}>Add the first drive</Link>}
             >
-              Visit company website
-              <span aria-hidden="true">↗</span>
-            </a>
-          )}
-        </div>
-
-        {/* Company statistics */}
-        <div className="grid gap-5 py-10 sm:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-surface p-6 transition hover:border-primary/30">
-            <p className="font-(family-name:--font-plex-mono) text-3xl font-medium text-foreground">
-              {drives.length}
-            </p>
-
-            <p className="mt-2 text-sm text-muted">
-              Approved {drives.length === 1 ? "drive" : "drives"} logged
-            </p>
+              If {company.name} has visited campus, add the drive so juniors can see it.
+            </EmptyState>
           </div>
-
-          <div className="rounded-2xl border border-border bg-surface p-6 transition hover:border-primary/30">
-            <p className="font-(family-name:--font-plex-mono) text-3xl font-medium text-foreground">
-              {experienceCount}
-            </p>
-
-            <p className="mt-2 text-sm text-muted">
-              Approved interview experiences
-            </p>
-          </div>
-        </div>
-
-        {/* Placement drives */}
-        <div className="border-t border-border pt-8">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-              Placement drives
-            </h2>
-
-            <p className="mt-2 text-sm text-muted">
-              Explore the recruitment opportunities recorded for this company.
-            </p>
-          </div>
-
-          {drives.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-10 text-center">
-              <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-surface-secondary text-muted">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="size-6"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="5" width="18" height="16" rx="2" />
-                  <path d="M16 3v4M8 3v4M3 10h18" />
-                </svg>
-              </div>
-
-              <h3 className="mt-4 text-base font-semibold text-foreground">
-                No placement drives yet
-              </h3>
-
-              <p className="mt-2 text-sm leading-6 text-muted">
-                No approved placement drives are available for this company
-                yet. Drives will appear here after admin approval.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              {drives.map((drive) => (
-                <Link
-                  key={drive.id}
-                  href={`/drives/${drive.id}`}
-                  className="group rounded-2xl border border-border bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg font-semibold tracking-tight text-foreground transition group-hover:text-primary">
-                      {drive.role}
-                    </h3>
-
-                    <span className="shrink-0 rounded-full border border-border bg-surface-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-muted">
-                      Approved
-                    </span>
-                  </div>
-
-                  <div className="mt-5 space-y-4 text-sm">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-light">
-                        Package
-                      </p>
-                      <p className="mt-1 font-medium text-foreground">
-                        {drive.package || "Not specified"}
-                      </p>
+        ) : (
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+            {drives.map((drive) => {
+              const count = perDrive.get(drive.id) ?? 0;
+              return (
+                <li key={drive.id}>
+                  <Link href={`/drives/${drive.id}`} className={`${cardInteractive} group flex h-full flex-col p-6`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-lg font-semibold text-foreground group-hover:text-primary">{drive.role}</h3>
+                      <Badge tone={count > 0 ? "success" : "neutral"}>
+                        {count} {count === 1 ? "experience" : "experiences"}
+                      </Badge>
                     </div>
-
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-light">
-                        Drive date
-                      </p>
-                      <p className="mt-1 font-medium text-foreground">
-                        {drive.drive_date
-                          ? new Date(
-                              `${drive.drive_date}T00:00:00`,
-                            ).toLocaleDateString("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })
-                          : "Not announced"}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-light">
-                        Eligibility
-                      </p>
-                      <p className="mt-1 leading-6 text-muted">
-                        {drive.eligibility || "Not specified"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex items-center justify-between border-t border-border pt-5">
-                    <span className="text-sm font-semibold text-primary transition group-hover:text-primary-hover">
-                      View drive details
+                    <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <dt className="text-xs text-muted">Package</dt>
+                        <dd className="mt-0.5 font-semibold text-foreground">{drive.package || "—"}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted">Date</dt>
+                        <dd className="mt-0.5 font-semibold text-foreground">{formatDate(drive.drive_date) ?? "TBA"}</dd>
+                      </div>
+                    </dl>
+                    {drive.eligibility && (
+                      <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-muted">{drive.eligibility}</p>
+                    )}
+                    <span className="mt-5 inline-flex items-center gap-1.5 border-t border-border pt-4 text-sm font-semibold text-primary">
+                      View drive <Icon name="arrow" className="size-4 transition group-hover:translate-x-0.5" />
                     </span>
-
-                    <span
-                      className="text-primary transition group-hover:translate-x-1"
-                      aria-hidden="true"
-                    >
-                      →
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
-    </main>
+    </PageShell>
   );
 }

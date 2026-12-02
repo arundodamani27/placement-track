@@ -1,13 +1,13 @@
-
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ContactLinks from "@/components/ContactLinks";
+import { Avatar, EmptyState, Icon, PageHeader, PageShell, SectionHeading } from "@/components/ui";
+import { button, card } from "@/components/ui/styles";
 import { batchLabel, getProfilesByIds, type Profile } from "@/lib/queries/profiles";
 import { createClient } from "@/lib/supabase/server";
+import { formatDate, one } from "@/lib/utils";
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
+type Props = { params: Promise<{ id: string }> };
 
 export default async function DriveDetailsPage({ params }: Props) {
   const { id } = await params;
@@ -15,20 +15,7 @@ export default async function DriveDetailsPage({ params }: Props) {
 
   const { data: drive, error } = await supabase
     .from("drives")
-    .select(`
-      id,
-      company_id,
-      role,
-      package,
-      eligibility,
-      drive_date,
-      selection_process,
-      companies (
-        id,
-        name,
-        website
-      )
-    `)
+    .select("id, role, package, eligibility, drive_date, selection_process, companies ( id, name, website )")
     .eq("id", id)
     .eq("status", "approved")
     .maybeSingle();
@@ -37,13 +24,9 @@ export default async function DriveDetailsPage({ params }: Props) {
     console.error("Failed to load drive:", error.message);
     throw new Error("Unable to load placement drive.");
   }
-
   if (!drive) notFound();
 
-  const company = Array.isArray(drive.companies)
-    ? drive.companies[0]
-    : drive.companies;
-
+  const company = one(drive.companies);
   if (!company) notFound();
 
   const { data: experiences, error: experiencesError } = await supabase
@@ -53,162 +36,146 @@ export default async function DriveDetailsPage({ params }: Props) {
     .eq("status", "approved")
     .order("created_at", { ascending: false });
 
-  if (experiencesError) {
-    console.error("Failed to load experiences:", experiencesError.message);
-  }
+  if (experiencesError) console.error("Failed to load experiences:", experiencesError.message);
 
-  const authors = await getProfilesByIds(
-    supabase,
-    (experiences ?? []).map((e) => e.created_by),
-  );
+  const authors = await getProfilesByIds(supabase, (experiences ?? []).map((e) => e.created_by));
+  const shareHref = `/submit/experience?drive=${drive.id}`;
 
-  const dateLabel = drive.drive_date
-    ? new Date(`${drive.drive_date}T00:00:00`).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "Not announced";
+  // Split "Aptitude → Coding → HR" style processes into steps when possible.
+  const process: string | null = drive.selection_process;
+  const steps: string[] | undefined = process
+    ?.split(/\s*(?:→|->|>|,|\n|;)\s*/)
+    .map((s: string) => s.trim())
+    .filter(Boolean);
+  const showSteps = !!steps && steps.length >= 2 && steps.every((s) => s.length <= 60);
 
   return (
-    <main className="min-h-screen bg-[#F6F8FB] px-6 py-12 md:py-16">
-      <div className="mx-auto max-w-5xl">
-        <Link
-          href={`/companies/${company.id}`}
-          className="text-sm font-semibold text-[#1B4B91] hover:text-[#102A54]"
-        >
-          ← Back to {company.name}
-        </Link>
+    <PageShell>
+      <PageHeader
+        back={{ href: `/companies/${company.id}`, label: company.name }}
+        eyebrow={company.name}
+        title={drive.role}
+        actions={
+          <Link href={shareHref} className={button("primary")}>
+            <Icon name="pen" className="size-4" /> Share your experience
+          </Link>
+        }
+      />
 
-        <section className="mt-8 rounded-2xl border border-[#E7EBF2] bg-white p-6 sm:p-8">
-          <p className="text-sm font-semibold uppercase tracking-wide text-[#1B4B91]">
-            Placement drive
+      {/* Key facts */}
+      <dl className="mt-8 grid gap-3 sm:grid-cols-3">
+        <Fact label="Package" value={drive.package || "Not specified"} />
+        <Fact label="Drive date" value={formatDate(drive.drive_date) ?? "Not announced"} />
+        <Fact
+          label="Experiences"
+          value={`${experiences?.length ?? 0} shared`}
+        />
+      </dl>
+
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <div className={`${card} p-6`}>
+          <h2 className="text-sm font-semibold text-foreground">Eligibility</h2>
+          <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted">
+            {drive.eligibility || "Not specified."}
           </p>
-
-          <h1 className="mt-3 text-3xl font-bold text-[#0B1B33] md:text-4xl">
-            {drive.role}
-          </h1>
-
-          <p className="mt-2 text-lg text-[#5B6B85]">{company.name}</p>
-
-          {company.website && (
-            <a
-              href={company.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-block text-sm font-semibold text-[#1B4B91] hover:underline"
-            >
-              Visit company website ↗
-            </a>
-          )}
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <InfoCard label="Package" value={drive.package || "Not specified"} />
-            <InfoCard label="Drive date" value={dateLabel} />
-            <InfoCard
-              label="Eligibility"
-              value={drive.eligibility || "Not specified"}
-            />
-            <InfoCard
-              label="Selection process"
-              value={drive.selection_process || "Not announced"}
-            />
-          </div>
-        </section>
-
-        <section className="mt-10">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-[#0B1B33]">
-                Interview experiences
-              </h2>
-              <p className="mt-2 text-sm text-[#5B6B85]">
-                Experiences shared by students and published after admin review.
-              </p>
-            </div>
-            <Link
-              href={`/submit/experience?drive=${drive.id}`}
-              className="w-fit shrink-0 rounded-full bg-[#1B4B91] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#102A54]"
-            >
-              Attended this drive? Share your experience
-            </Link>
-          </div>
-
-          {!experiences?.length ? (
-            <div className="mt-5 rounded-xl border border-dashed border-[#D8DEE9] bg-white p-8">
-              <p className="font-semibold text-[#0B1B33]">
-                No approved experiences yet
-              </p>
-              <p className="mt-2 text-sm text-[#5B6B85]">
-                If you sat this drive, be the first to share how it went. It
-                helps juniors know what to prepare for.
-              </p>
-            </div>
+        </div>
+        <div className={`${card} p-6`}>
+          <h2 className="text-sm font-semibold text-foreground">Selection process</h2>
+          {showSteps ? (
+            <ol className="mt-3 space-y-2.5">
+              {steps!.map((step, i) => (
+                <li key={`${step}-${i}`} className="flex items-center gap-3 text-sm text-foreground">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft font-mono text-xs text-primary">
+                    {i + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
           ) : (
-            <div className="mt-5 space-y-5">
-              {experiences.map((item) => (
-                <article
-                  key={item.id}
-                  className="rounded-xl border border-[#E7EBF2] bg-white p-6"
-                >
-                  <h3 className="text-lg font-semibold text-[#0B1B33]">
-                    {item.rounds || "Interview experience"}
-                  </h3>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#5B6B85]">
-                    {item.experience}
-                  </p>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted">
+              {drive.selection_process || "Not announced."}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Experiences */}
+      <section className="mt-14">
+        <SectionHeading
+          title="Interview experiences"
+          description="Written by students who sat this drive, reviewed by a placement coordinator."
+        />
+
+        {!experiences?.length ? (
+          <div className="mt-6">
+            <EmptyState
+              icon={<Icon name="chat" />}
+              title="No experiences shared yet"
+              action={<Link href={shareHref} className={button("primary")}>Share yours</Link>}
+            >
+              If you sat this drive, be the first to share how it went. It helps juniors know
+              what to prepare for.
+            </EmptyState>
+          </div>
+        ) : (
+          <div className="mt-6 space-y-6">
+            {experiences.map((item) => (
+              <article key={item.id} className={`${card} overflow-hidden`}>
+                <AuthorBar
+                  author={item.created_by ? authors.get(item.created_by) : undefined}
+                  date={formatDate(item.created_at)}
+                />
+                <div className="p-6">
+                  {item.rounds && (
+                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">{item.rounds}</p>
+                  )}
+                  <p className="mt-3 whitespace-pre-line text-[15px] leading-8 text-foreground">{item.experience}</p>
                   {item.tips && (
-                    <div className="mt-4 rounded-lg bg-[#F6F8FB] p-4">
-                      <p className="text-sm font-semibold text-[#0B1B33]">
-                        Preparation tips
-                      </p>
-                      <p className="mt-2 whitespace-pre-line text-sm text-[#5B6B85]">
-                        {item.tips}
-                      </p>
+                    <div className="mt-6 rounded-xl border-l-4 border-primary bg-primary-soft p-5">
+                      <p className="text-sm font-semibold text-foreground">Preparation tips</p>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted">{item.tips}</p>
                     </div>
                   )}
-                  <AuthorFooter author={item.created_by ? authors.get(item.created_by) : undefined} />
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </PageShell>
   );
 }
 
-function AuthorFooter({ author }: { author?: Profile }) {
-  if (!author || !author.full_name.trim()) return null;
-
-  const meta = [author.branch, batchLabel(author.graduation_year)]
-    .filter(Boolean)
-    .join(" · ");
-
+function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E7EBF2] pt-4">
-      <p className="text-sm text-[#5B6B85]">
-        Shared by{" "}
-        <Link
-          href={`/seniors/${author.id}`}
-          className="font-semibold text-[#1B4B91] hover:underline"
-        >
-          {author.full_name}
-        </Link>
-        {meta && <span className="text-xs"> · {meta}</span>}
-      </p>
-      {author.open_to_help && <ContactLinks profile={author} />}
+    <div className={`${card} p-5`}>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-1 font-semibold text-foreground">{value}</dd>
     </div>
   );
 }
 
-function InfoCard({ label, value }: { label: string; value: string }) {
+function AuthorBar({ author, date }: { author?: Profile; date: string | null }) {
+  const name = author?.full_name?.trim();
+  const meta = author ? [author.branch, batchLabel(author.graduation_year)].filter(Boolean).join(" · ") : "";
+
   return (
-    <div className="rounded-xl border border-[#E7EBF2] bg-[#F6F8FB] p-5">
-      <p className="text-sm text-[#5B6B85]">{label}</p>
-      <p className="mt-2 whitespace-pre-line font-semibold text-[#0B1B33]">
-        {value}
-      </p>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-secondary px-6 py-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar name={name || "SJEC student"} />
+        <div className="min-w-0">
+          {name && author ? (
+            <Link href={`/seniors/${author.id}`} className="block truncate text-sm font-semibold text-foreground hover:text-primary">
+              {name}
+            </Link>
+          ) : (
+            <p className="text-sm font-semibold text-foreground">SJEC student</p>
+          )}
+          <p className="truncate text-xs text-muted">{[meta, date].filter(Boolean).join(" · ")}</p>
+        </div>
+      </div>
+      {author?.open_to_help && <ContactLinks profile={author} />}
     </div>
   );
 }

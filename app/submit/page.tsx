@@ -2,9 +2,10 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Alert, PageHeader, PageShell } from "@/components/ui";
+import { button, card, hint, input, label } from "@/components/ui/styles";
 
 export default function SubmitCompanyPage() {
   const router = useRouter();
@@ -108,101 +109,63 @@ export default function SubmitCompanyPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F6F8FB] px-6 py-12 md:py-16">
-      <div className="mx-auto max-w-2xl">
-        <Link
-          href="/companies"
-          className="text-sm font-semibold text-[#1B4B91] hover:underline"
-        >
-          ← Back to companies
-        </Link>
+    <PageShell width="narrow">
+      <PageHeader
+        back={{ href: "/companies", label: "Companies" }}
+        eyebrow="Contribute"
+        title="Suggest a company"
+        description="Know a company that recruits at SJEC but isn't listed? Suggest it here. A placement coordinator reviews every suggestion before it's published."
+      />
 
-        <section className="mt-6 rounded-2xl border border-[#E7EBF2] bg-white p-6 sm:p-8">
-          <p className="text-sm font-semibold uppercase tracking-wide text-[#1B4B91]">
-            Community contribution
-          </p>
+      <form onSubmit={handleSubmit} className={`${card} mt-8 space-y-6 p-6 sm:p-8`}>
+        <div>
+          <label htmlFor="company-name" className={label}>
+            Company name <span className="text-danger">*</span>
+          </label>
+          <input
+            id="company-name"
+            required
+            maxLength={150}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Infosys"
+            className={input}
+          />
+          <p className={hint}>Use the official name so it isn&apos;t added twice.</p>
+        </div>
 
-          <h1 className="mt-3 text-3xl font-bold text-[#0B1B33]">
-            Suggest a company
-          </h1>
+        <div>
+          <label htmlFor="company-website" className={label}>Website</label>
+          <input
+            id="company-website"
+            type="url"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            placeholder="https://example.com"
+            className={input}
+          />
+        </div>
 
-          <p className="mt-3 text-sm leading-6 text-[#5B6B85]">
-            Help SJEC students discover placement opportunities. Your
-            suggestion will be reviewed by an administrator before publication.
-          </p>
+        <div>
+          <label htmlFor="company-description" className={label}>Description</label>
+          <textarea
+            id="company-description"
+            rows={4}
+            maxLength={2000}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="What the company does, and the kind of roles it hires for."
+            className={`${input} resize-y`}
+          />
+        </div>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <div>
-              <label htmlFor="company-name" className="mb-2 block text-sm font-semibold text-[#0B1B33]">
-                Company name *
-              </label>
-              <input
-                id="company-name"
-                required
-                maxLength={150}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Infosys"
-                className="w-full rounded-lg border border-[#D8DEE9] px-4 py-3 outline-none focus:border-[#1B4B91] focus:ring-2 focus:ring-[#1B4B91]/20"
-              />
-            </div>
+        {error && <Alert>{error}</Alert>}
+        {success && <Alert tone="success">{success}</Alert>}
 
-            <div>
-              <label htmlFor="company-website" className="mb-2 block text-sm font-semibold text-[#0B1B33]">
-                Company website
-              </label>
-              <input
-                id="company-website"
-                type="url"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                placeholder="https://example.com"
-                className="w-full rounded-lg border border-[#D8DEE9] px-4 py-3 outline-none focus:border-[#1B4B91] focus:ring-2 focus:ring-[#1B4B91]/20"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="company-description" className="mb-2 block text-sm font-semibold text-[#0B1B33]">
-                Description
-              </label>
-              <textarea
-                id="company-description"
-                rows={4}
-                maxLength={2000}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Briefly describe the company or its work."
-                className="w-full resize-y rounded-lg border border-[#D8DEE9] px-4 py-3 outline-none focus:border-[#1B4B91] focus:ring-2 focus:ring-[#1B4B91]/20"
-              />
-            </div>
-
-            {error && (
-              <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                {error}
-              </p>
-            )}
-
-            {success && (
-              <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
-                {success}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-full bg-[#1B4B91] px-5 py-3 font-semibold text-white transition hover:bg-[#102A54] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Submitting..." : "Submit for review"}
-            </button>
-
-            <p className="text-xs leading-5 text-[#5B6B85]">
-              Only verified SJEC college accounts can submit. Duplicate
-              submissions may be rejected. Publication requires admin approval.
-            </p>
-          </form>
-        </section>
-      </div>
-    </main>
+        <button type="submit" disabled={loading} className={`${button("primary", "lg")} w-full`}>
+          {loading ? "Submitting…" : "Submit for review"}
+        </button>
+      </form>
+    </PageShell>
   );
 }

@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { BRANCHES, graduationYearOptions } from "@/lib/constants";
+import { Alert } from "@/components/ui";
+import { button, hint, input, label } from "@/components/ui/styles";
 import { saveProfile } from "./actions";
 
 type Values = {
@@ -15,10 +17,9 @@ type Values = {
   open_to_help: boolean;
 };
 
-const inputClasses =
-  "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-light hover:border-border-strong focus:border-primary focus:ring-4 focus:ring-primary/10";
-const labelClasses = "mb-2 block text-sm font-semibold text-foreground";
-const hintClasses = "mt-1.5 text-xs text-muted-light";
+const inputClasses = input;
+const labelClasses = label;
+const hintClasses = hint;
 
 export default function ProfileForm({
   initial,
@@ -43,7 +44,7 @@ export default function ProfileForm({
     };
 
   return (
-    <form action={formAction} className="mt-8 space-y-6">
+    <form action={formAction} className="space-y-6">
       <div>
         <label htmlFor="full_name" className={labelClasses}>
           Full name <span className="text-danger">*</span>
@@ -178,7 +179,7 @@ export default function ProfileForm({
               name="open_to_help"
               checked={values.open_to_help}
               onChange={set("open_to_help")}
-              className="mt-0.5 size-4 accent-[var(--primary)]"
+              className="mt-0.5 size-4"
             />
             <span>
               <span className="block text-sm font-semibold text-foreground">I&apos;m open to helping juniors</span>
@@ -190,23 +191,12 @@ export default function ProfileForm({
         </div>
       </fieldset>
 
-      {state && (
-        <div
-          role={state.ok ? "status" : "alert"}
-          className={`rounded-xl border p-4 text-sm leading-6 ${
-            state.ok
-              ? "border-success/20 bg-success/10 text-success"
-              : "border-danger/20 bg-danger/10 text-danger"
-          }`}
-        >
-          {state.message}
-        </div>
-      )}
+      {state && <Alert tone={state.ok ? "success" : "danger"}>{state.message}</Alert>}
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+        className={`${button("primary", "lg")} w-full`}
       >
         {pending ? "Saving…" : "Save profile"}
       </button>

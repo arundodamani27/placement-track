@@ -5,6 +5,9 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import AuthShell from "@/components/AuthShell";
+import { Alert } from "@/components/ui";
+import { button, input, label } from "@/components/ui/styles";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -65,37 +68,26 @@ export default function LoginPage() {
     }
   }
 
-  const inputClass =
-    "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
+  const inputClass = input;
 
   return (
-    <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-12">
-      <section className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8">
-
-        {/* Branding */}
-        <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-sm font-bold text-white">
-          PT
-        </div>
-
-        <p className="mt-6 text-sm font-semibold text-primary">
-          PlacementTrack
-        </p>
-
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
-          Welcome back
-        </h1>
-
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Log in using your verified SJEC college email to access placement
-          information.
-        </p>
-
-        {/* Login form */}
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+    <AuthShell
+      title="Welcome back"
+      description="Sign in with your verified SJEC college email."
+      footer={
+        <>
+          New to PlacementTrack?{" "}
+          <Link href="/register" className="font-semibold text-primary hover:underline">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-sm font-semibold text-foreground"
+              className={label}
             >
               SJEC email
             </label>
@@ -115,7 +107,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="password"
-              className="mb-2 block text-sm font-semibold text-foreground"
+              className={label}
             >
               Password
             </label>
@@ -132,44 +124,16 @@ export default function LoginPage() {
             />
           </div>
 
-          {error && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm leading-6 text-red-600 dark:text-red-400"
-            >
-              {error}
-            </p>
-          )}
+          {error && <Alert>{error}</Alert>}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-primary px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${button("primary", "lg")} w-full`}
           >
-            {loading ? "Logging in..." : "Log in"}
+            {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
-
-        {/* Registration link */}
-        <p className="mt-7 text-center text-sm text-muted">
-          New to PlacementTrack?{" "}
-          <Link
-            href="/register"
-            className="font-semibold text-primary hover:underline"
-          >
-            Create an account
-          </Link>
-        </p>
-
-        <div className="mt-7 border-t border-border pt-5">
-          <p className="text-center text-xs leading-6 text-muted">
-            <span className="font-semibold text-foreground">
-              SJEC students only.
-            </span>{" "}
-            Access requires a verified @sjec.ac.in email address.
-          </p>
-        </div>
-      </section>
-    </main>
+    </AuthShell>
   );
 }

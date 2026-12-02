@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PROFILE_COLUMNS, type Profile } from "@/lib/queries/profiles";
 import { createClient } from "@/lib/supabase/server";
+import { PageHeader, PageShell } from "@/components/ui";
+import { button, card } from "@/components/ui/styles";
 import ProfileForm from "./ProfileForm";
 
 export default async function MyProfilePage() {
@@ -23,39 +25,20 @@ export default async function MyProfilePage() {
     typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
 
   return (
-    <div className="min-h-screen bg-background px-5 py-12 sm:px-8 md:py-16">
-      <div className="mx-auto max-w-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/seniors"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-hover hover:underline"
-          >
-            <span aria-hidden="true">←</span>
-            Seniors directory
-          </Link>
-          {profile && (
-            <Link
-              href={`/seniors/${user.id}`}
-              className="text-sm font-semibold text-primary hover:underline"
-            >
-              View my public profile →
+    <PageShell width="narrow">
+      <PageHeader
+        eyebrow="Your profile"
+        title="Tell juniors who you are"
+        description="Your name appears on the experiences you share. If you've been through placements, switch on “open to help” so juniors can find you."
+        actions={
+          profile ? (
+            <Link href={`/seniors/${user.id}`} className={button("secondary")}>
+              View public profile
             </Link>
-          )}
-        </div>
-
-        <section className="mt-6 rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-            Your profile
-          </p>
-          <h1 className="mt-3 font-(family-name:--font-display) text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Tell juniors who you are
-          </h1>
-          <p className="mt-4 text-sm leading-7 text-muted">
-            Your name appears on the experiences you share. If you&apos;ve been
-            through placements, switch on &ldquo;open to help&rdquo; so juniors
-            can find you in the seniors directory.
-          </p>
-
+          ) : undefined
+        }
+      />
+      <div className={`${card} mt-8 p-6 sm:p-8`}>
           <ProfileForm
             initial={{
               full_name: profile?.full_name || metaName,
@@ -69,8 +52,7 @@ export default async function MyProfilePage() {
             }}
             collegeEmail={user.email ?? ""}
           />
-        </section>
       </div>
-    </div>
+    </PageShell>
   );
 }

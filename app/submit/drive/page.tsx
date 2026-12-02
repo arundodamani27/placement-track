@@ -5,6 +5,8 @@ import { type FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Alert, PageHeader, PageShell } from "@/components/ui";
+import { button, card, hint, input, label } from "@/components/ui/styles";
 
 type Company = {
   id: string;
@@ -28,12 +30,8 @@ export default function SubmitDrivePage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Shared styling for form fields.
-  const inputClasses =
-    "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-light hover:border-border-strong focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60";
-
-  const labelClasses =
-    "mb-2 block text-sm font-semibold text-foreground";
+  const inputClasses = input;
+  const labelClasses = label;
 
   // Load approved companies.
   useEffect(() => {
@@ -162,39 +160,15 @@ export default function SubmitDrivePage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-5 py-12 sm:px-8 md:py-16">
-      <div className="mx-auto max-w-2xl">
+    <PageShell width="narrow">
+      <PageHeader
+        back={{ href: "/drives", label: "Drives" }}
+        eyebrow="Contribute"
+        title="Add a placement drive"
+        description="Log a campus recruitment drive so juniors can see who visited, what they offered and how selection worked. A placement coordinator reviews it before it's published."
+      />
 
-        {/* Back navigation */}
-        <Link
-          href="/companies"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-hover hover:underline"
-        >
-          <span aria-hidden="true">←</span>
-          Back to companies
-        </Link>
-
-        {/* Form container */}
-        <section className="mt-6 rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8">
-
-          {/* Heading */}
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-              Community contribution
-            </p>
-
-            <h1 className="mt-3 font-(family-name:--font-display) text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Suggest a placement drive
-            </h1>
-
-            <p className="mt-4 text-sm leading-7 text-muted">
-              Share a recruitment opportunity for SJEC students. An admin
-              will review it before publication.
-            </p>
-          </div>
-
-          {/* Submission form */}
-          <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+          <form onSubmit={handleSubmit} className={`${card} mt-8 space-y-6 p-6 sm:p-8`}>
 
             {/* Company */}
             <div>
@@ -226,8 +200,12 @@ export default function SubmitDrivePage() {
               </select>
 
               {companies.length === 0 && !loadingCompanies && (
-                <p className="mt-2 text-sm text-muted">
-                  A company must be approved before a drive can be suggested.
+                <p className={hint}>
+                  A company must be approved before a drive can be added.{" "}
+                  <Link href="/submit" className="font-semibold text-primary hover:underline">
+                    Suggest the company
+                  </Link>{" "}
+                  first.
                 </p>
               )}
             </div>
@@ -266,7 +244,7 @@ export default function SubmitDrivePage() {
                 className={inputClasses}
               />
 
-              <p className="mt-1.5 text-xs text-muted-light">
+              <p className={hint}>
                 Maximum 100 characters.
               </p>
             </div>
@@ -320,31 +298,8 @@ export default function SubmitDrivePage() {
               />
             </div>
 
-            {/* Error message */}
-            {error && (
-              <div
-                role="alert"
-                className="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm leading-6 text-danger"
-              >
-                <div className="flex items-start gap-2">
-                  <span aria-hidden="true">!</span>
-                  <p>{error}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Success message */}
-            {success && (
-              <div
-                role="status"
-                className="rounded-xl border border-success/20 bg-success/10 p-4 text-sm leading-6 text-success"
-              >
-                <div className="flex items-start gap-2">
-                  <span aria-hidden="true">✓</span>
-                  <p>{success}</p>
-                </div>
-              </div>
-            )}
+            {error && <Alert>{error}</Alert>}
+            {success && <Alert tone="success">{success}</Alert>}
 
             {/* Submit button */}
             <button
@@ -354,11 +309,11 @@ export default function SubmitDrivePage() {
                 loadingCompanies ||
                 companies.length === 0
               }
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+              className={`${button("primary", "lg")} w-full`}
             >
               {submitting ? (
                 <>
-                  <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  <span className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
                   Submitting...
                 </>
               ) : (
@@ -369,13 +324,7 @@ export default function SubmitDrivePage() {
               )}
             </button>
 
-            <p className="text-center text-xs leading-5 text-muted-light">
-              Your submission will remain pending until an administrator
-              reviews and approves it.
-            </p>
-          </form>
-        </section>
-      </div>
-    </main>
+                      </form>
+    </PageShell>
   );
 }

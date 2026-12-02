@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { Alert } from "@/components/ui";
+import { button, hint, input, label } from "@/components/ui/styles";
 import { submitExperience } from "./actions";
 
 export type DriveOption = { id: string; label: string; company: string };
 
 const MIN_EXPERIENCE = 100;
 
-const inputClasses =
-  "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-light hover:border-border-strong focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60";
-const labelClasses = "mb-2 block text-sm font-semibold text-foreground";
-const hintClasses = "mt-1.5 text-xs text-muted-light";
+const inputClasses = input;
+const labelClasses = label;
+const hintClasses = hint;
 
 export default function ExperienceForm({
   drives,
@@ -30,19 +31,19 @@ export default function ExperienceForm({
 
   if (state?.ok) {
     return (
-      <div role="status" className="mt-8 rounded-xl border border-success/20 bg-success/10 p-6">
+      <div role="status" className="rounded-xl border border-success/25 bg-success/10 p-6">
         <p className="font-semibold text-foreground">Experience submitted</p>
         <p className="mt-2 text-sm leading-6 text-muted">{state.message}</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href={`/drives/${driveId}`}
-            className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"
+            className={button("primary")}
           >
             Go to the drive page
           </Link>
           <Link
             href="/drives"
-            className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-secondary"
+            className={button("secondary")}
           >
             Browse drives
           </Link>
@@ -54,7 +55,7 @@ export default function ExperienceForm({
   const remaining = MIN_EXPERIENCE - experience.trim().length;
 
   return (
-    <form action={formAction} className="mt-8 space-y-6">
+    <form action={formAction} className="space-y-6">
       <div>
         <label htmlFor="drive" className={labelClasses}>
           Which drive did you attend? <span className="text-danger">*</span>
@@ -140,16 +141,12 @@ export default function ExperienceForm({
         />
       </div>
 
-      {state && !state.ok && (
-        <div role="alert" className="rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm leading-6 text-danger">
-          {state.message}
-        </div>
-      )}
+      {state && !state.ok && <Alert>{state.message}</Alert>}
 
       <button
         type="submit"
         disabled={pending}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+        className={`${button("primary", "lg")} w-full`}
       >
         {pending ? "Submitting…" : "Submit for review →"}
       </button>

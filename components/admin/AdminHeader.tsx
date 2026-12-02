@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Alert, EmptyState } from "@/components/ui";
 import { REVIEW_STATUSES, type ReviewStatus } from "@/lib/supabase/admin";
 
 type Props = {
@@ -25,7 +26,7 @@ export default function AdminHeader({ eyebrow, title, description, tabs }: Props
       <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
         {eyebrow ?? "Moderation"}
       </p>
-      <h1 className="mt-3 font-(family-name:--font-display) text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+      <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
         {title}
       </h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{description}</p>
@@ -42,14 +43,14 @@ export default function AdminHeader({ eyebrow, title, description, tabs }: Props
                 href={status === "pending" ? tabs.basePath : `${tabs.basePath}?status=${status}`}
                 className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
                   active
-                    ? "border-primary bg-primary text-white"
+                    ? "border-primary bg-primary text-on-primary"
                     : "border-border text-muted hover:border-border-strong hover:text-foreground"
                 }`}
               >
                 {tabLabels[status]}
                 <span
                   className={`rounded-full px-2 text-xs ${
-                    active ? "bg-white/20" : "bg-surface-secondary"
+                    active ? "bg-on-primary/20" : "bg-surface-secondary"
                   }`}
                 >
                   {tabs.counts[status]}
@@ -70,17 +71,19 @@ export function EmptyQueue({ status, noun }: { status: ReviewStatus; noun: strin
       : `No ${status} ${noun} yet.`;
 
   return (
-    <div className="mt-8 rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center">
-      <p className="text-sm text-muted">{text}</p>
+    <div className="mt-8">
+      <EmptyState title={status === "pending" ? "All caught up" : "Nothing here"}>{text}</EmptyState>
     </div>
   );
 }
 
 export function QueueError() {
   return (
-    <div role="alert" className="mt-8 rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
-      Could not load submissions. Check that the admin policies in
-      supabase/admin-approval.sql have been applied.
+    <div className="mt-8">
+      <Alert>
+        Could not load submissions. Check that the admin policies in
+        supabase/admin-approval.sql have been applied.
+      </Alert>
     </div>
   );
 }

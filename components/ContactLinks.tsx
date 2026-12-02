@@ -27,7 +27,7 @@ export default function ContactLinks({
       {profile.contact_email && (
         <a
           href={`mailto:${profile.contact_email}?subject=${subject}`}
-          className={`rounded-lg bg-primary ${pad} text-xs font-semibold text-white transition hover:bg-primary-hover`}
+          className={`rounded-lg bg-primary ${pad} text-xs font-semibold text-on-primary transition hover:bg-primary-hover`}
         >
           Email {profile.full_name?.split(" ")[0] || "them"}
         </a>

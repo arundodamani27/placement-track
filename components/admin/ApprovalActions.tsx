@@ -30,7 +30,7 @@ export default function ApprovalActions({ table, id, status, label }: Props) {
             name="decision"
             value="approved"
             disabled={pending}
-            className={`${base} bg-primary text-white hover:bg-primary-hover`}
+            className={`${base} bg-primary text-on-primary hover:bg-primary-hover`}
           >
             {status === "rejected" ? "Approve instead" : "Approve"}
           </button>

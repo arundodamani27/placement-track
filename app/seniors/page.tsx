@@ -1,5 +1,7 @@
 import Link from "next/link";
 import ContactLinks from "@/components/ContactLinks";
+import { Alert, Avatar, Badge, EmptyState, Icon, PageHeader, PageShell } from "@/components/ui";
+import { button, card, input } from "@/components/ui/styles";
 import { BRANCHES } from "@/lib/constants";
 import { PROFILE_COLUMNS, batchLabel, displayName, type Profile } from "@/lib/queries/profiles";
 import { createClient } from "@/lib/supabase/server";
@@ -39,30 +41,16 @@ export default async function SeniorsPage({ searchParams }: Props) {
   if (error) console.error("Seniors query failed:", error.message);
   const profiles = (data ?? []) as Profile[];
 
-  const inputClasses =
-    "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/10";
+  const inputClasses = input;
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 md:py-16">
-      <header className="flex flex-col gap-6 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">Seniors directory</p>
-          <h1 className="mt-3 font-(family-name:--font-display) text-4xl font-semibold tracking-tight text-foreground">
-            Ask someone who&apos;s been there
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
-            These seniors have offered to answer questions about placements:
-            how they prepared, what a company&apos;s rounds were like, what
-            they&apos;d do differently. Be specific and polite when you reach out.
-          </p>
-        </div>
-        <Link
-          href="/profile"
-          className="w-fit shrink-0 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:border-primary hover:text-primary"
-        >
-          Edit my profile
-        </Link>
-      </header>
+    <PageShell width="wide">
+      <PageHeader
+        eyebrow="Seniors directory"
+        title="Ask someone who's been there"
+        description="These seniors have offered to answer questions about placements: how they prepared, what a company's rounds were like, what they'd do differently. Be specific and polite when you reach out."
+        actions={<Link href="/profile" className={button("secondary")}>Edit my profile</Link>}
+      />
 
       <form className="mt-8 grid gap-3 sm:grid-cols-[1fr_260px_auto_auto] sm:items-center">
         <label className="sr-only" htmlFor="q">Search</label>
@@ -75,35 +63,32 @@ export default async function SeniorsPage({ searchParams }: Props) {
           ))}
         </select>
         <label className="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" name="all" value="1" defaultChecked={showAll} className="size-4 accent-[var(--primary)]" />
+          <input type="checkbox" name="all" value="1" defaultChecked={showAll} className="size-4" />
           Include everyone
         </label>
-        <button type="submit" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover">
+        <button type="submit" className={button("primary")}>
           Filter
         </button>
       </form>
 
       {error ? (
-        <p role="alert" className="mt-8 rounded-xl border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
-          The seniors directory isn&apos;t available yet. An admin needs to run supabase/profiles.sql.
-        </p>
+        <div className="mt-8"><Alert>The seniors directory isn&apos;t available yet. An admin needs to run supabase/profiles.sql.</Alert></div>
       ) : profiles.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center text-sm leading-6 text-muted">
-          {q || branch ? "No one matches those filters." : "No seniors have listed themselves yet."}{" "}
-          Been through placements?{" "}
-          <Link href="/profile" className="font-semibold text-primary hover:underline">
-            Add yourself
-          </Link>
-          .
+        <div className="mt-8">
+          <EmptyState
+            icon={<Icon name="users" />}
+            title={q || branch ? "No one matches those filters" : "No seniors have listed themselves yet"}
+            action={<Link href="/profile" className={button("primary")}>Add yourself</Link>}
+          >
+            Been through placements? Turn on “open to help” in your profile.
+          </EmptyState>
         </div>
       ) : (
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {profiles.map((p) => (
-            <li key={p.id} className="flex flex-col rounded-2xl border border-border bg-surface p-6 shadow-card">
+            <li key={p.id} className={`${card} flex flex-col p-6`}>
               <div className="flex items-start gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                  {initials(p.full_name)}
-                </span>
+                <Avatar name={p.full_name} />
                 <div className="min-w-0">
                   <Link href={`/seniors/${p.id}`} className="font-semibold text-foreground hover:text-primary">
                     {displayName(p)}
@@ -116,10 +101,7 @@ export default async function SeniorsPage({ searchParams }: Props) {
               </div>
 
               {p.placed_company && (
-                <p className="mt-4 text-sm">
-                  <span className="text-muted">Placed at </span>
-                  <span className="font-semibold text-foreground">{p.placed_company}</span>
-                </p>
+                <div className="mt-4"><Badge tone="success">Placed at {p.placed_company}</Badge></div>
               )}
               {p.bio && <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted">{p.bio}</p>}
 
@@ -133,11 +115,6 @@ export default async function SeniorsPage({ searchParams }: Props) {
           ))}
         </ul>
       )}
-    </div>
+    </PageShell>
   );
-}
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return (parts[0]?.[0] ?? "S").toUpperCase() + (parts[1]?.[0] ?? "").toUpperCase();
 }

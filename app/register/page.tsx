@@ -4,6 +4,9 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import AuthShell from "@/components/AuthShell";
+import { Alert } from "@/components/ui";
+import { button, hint, input, label } from "@/components/ui/styles";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -69,37 +72,27 @@ export default function RegisterPage() {
     }
   }
 
-  const inputClass =
-    "w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15";
+  const inputClass = input;
 
   return (
-    <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-12">
-      <section className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8">
-
-        {/* Branding */}
-        <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-sm font-bold text-white">
-          PT
-        </div>
-
-        <p className="mt-6 text-sm font-semibold text-primary">
-          PlacementTrack
-        </p>
-
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
-          Create your account
-        </h1>
-
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Join the SJEC placement community and learn from shared recruitment
-          experiences.
-        </p>
-
+    <AuthShell
+      title="Create your account"
+      description="Join the SJEC placement community. You'll need your official college email."
+      footer={
+        <>
+          Already registered?{" "}
+          <Link href="/login" className="font-semibold text-primary hover:underline">
+            Sign in
+          </Link>
+        </>
+      }
+    >
         {message ? (
           <div
             role="status"
-            className="mt-7 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-5"
+            className="rounded-xl border border-success/25 bg-success/10 p-5"
           >
-            <div className="flex size-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <div className="flex size-10 items-center justify-center rounded-full bg-success/15 text-success">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -130,12 +123,12 @@ export default function RegisterPage() {
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5">
 
             <div>
               <label
                 htmlFor="name"
-                className="mb-2 block text-sm font-semibold text-foreground"
+                className={label}
               >
                 Full name
               </label>
@@ -155,7 +148,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm font-semibold text-foreground"
+                className={label}
               >
                 SJEC email
               </label>
@@ -171,7 +164,7 @@ export default function RegisterPage() {
                 placeholder="you@sjec.ac.in"
               />
 
-              <p className="mt-2 text-xs text-muted">
+              <p className={hint}>
                 Use your official college email address.
               </p>
             </div>
@@ -179,7 +172,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-foreground"
+                className={label}
               >
                 Password
               </label>
@@ -200,7 +193,7 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="mb-2 block text-sm font-semibold text-foreground"
+                className={label}
               >
                 Confirm password
               </label>
@@ -217,44 +210,17 @@ export default function RegisterPage() {
               />
             </div>
 
-            {error && (
-              <p
-                role="alert"
-                className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm leading-6 text-red-600 dark:text-red-400"
-              >
-                {error}
-              </p>
-            )}
+            {error && <Alert>{error}</Alert>}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-primary px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className={`${button("primary", "lg")} w-full`}
             >
               {loading ? "Creating account..." : "Create student account"}
             </button>
           </form>
         )}
-
-        <p className="mt-7 text-center text-sm text-muted">
-          Already registered?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-primary hover:underline"
-          >
-            Log in
-          </Link>
-        </p>
-
-        <div className="mt-7 border-t border-border pt-5">
-          <p className="text-center text-xs leading-6 text-muted">
-            <span className="font-semibold text-foreground">
-              SJEC students only.
-            </span>{" "}
-            Email verification is required before accessing PlacementTrack.
-          </p>
-        </div>
-      </section>
-    </main>
+    </AuthShell>
   );
 }

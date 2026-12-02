@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ContactLinks from "@/components/ContactLinks";
+import { Avatar, Badge, BackLink, PageShell, SectionHeading } from "@/components/ui";
+import { button, card, cardInteractive } from "@/components/ui/styles";
 import { PROFILE_COLUMNS, batchLabel, displayName, type Profile } from "@/lib/queries/profiles";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, one } from "@/lib/utils";
@@ -33,28 +35,27 @@ export default async function SeniorProfilePage({ params }: Props) {
   const hasContact = !!(profile.linkedin_url || profile.contact_email);
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 md:py-16">
-      <Link href="/seniors" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
-        <span aria-hidden="true">←</span> Seniors directory
-      </Link>
+    <PageShell width="narrow">
+      <BackLink href="/seniors">Seniors directory</BackLink>
 
-      <section className="mt-6 rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8">
+      <section className={`${card} mt-6 p-6 sm:p-8`}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="font-(family-name:--font-display) text-3xl font-semibold tracking-tight text-foreground">
+          <div className="flex items-start gap-4">
+            <Avatar name={profile.full_name} size="lg" />
+            <div>
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
               {displayName(profile)}
             </h1>
             <p className="mt-1 text-sm text-muted">
               {[profile.branch, batchLabel(profile.graduation_year)].filter(Boolean).join(" · ") || "SJEC"}
             </p>
             {profile.open_to_help && (
-              <span className="mt-3 inline-block rounded-full border border-success/30 bg-success/10 px-3 py-1 text-xs font-semibold text-success">
-                Open to helping juniors
-              </span>
+              <div className="mt-3"><Badge tone="success">Open to helping juniors</Badge></div>
             )}
+            </div>
           </div>
           {isMe && (
-            <Link href="/profile" className="w-fit rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground hover:border-primary hover:text-primary">
+            <Link href="/profile" className={button("secondary", "sm")}>
               Edit profile
             </Link>
           )}
@@ -86,7 +87,7 @@ export default async function SeniorProfilePage({ params }: Props) {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-foreground">Experiences shared</h2>
+        <SectionHeading title="Experiences shared" />
         {!experiences?.length ? (
           <p className="mt-3 text-sm text-muted">No published experiences yet.</p>
         ) : (
@@ -99,7 +100,7 @@ export default async function SeniorProfilePage({ params }: Props) {
                 <li key={exp.id}>
                   <Link
                     href={`/drives/${drive.id}`}
-                    className="block rounded-xl border border-border bg-surface p-5 transition hover:border-primary/40"
+                    className={`${cardInteractive} block p-5`}
                   >
                     <p className="text-sm font-semibold text-primary">{company}</p>
                     <p className="mt-1 font-semibold text-foreground">{drive.role}</p>
@@ -113,6 +114,6 @@ export default async function SeniorProfilePage({ params }: Props) {
           </ul>
         )}
       </section>
-    </div>
+    </PageShell>
   );
 }
