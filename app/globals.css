@@ -1,26 +1,161 @@
+
 @import "tailwindcss";
 
+/* ========================================
+   PlacementTrack — Design Tokens
+======================================== */
+
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #f8fafc;
+  --foreground: #0b1b33;
+  --primary: #1b4b91;
+  --primary-hover: #102a54;
+
+  --surface: #ffffff;
+  --surface-secondary: #f1f5f9;
+
+  --muted: #64748b;
+  --muted-light: #94a3b8;
+
+  --border: #e2e8f0;
+  --border-strong: #d8dee9;
+
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+
+  --shadow-card: 0 2px 8px rgb(15 23 42 / 4%);
+  --shadow-card-hover: 0 12px 30px rgb(15 23 42 / 8%);
+
+  --radius-card: 14px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+.dark {
+  color-scheme: dark;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #0b1120;
+  --foreground: #e5edf8;
+  --primary: #7ba7f7;
+  --primary-hover: #a5c4ff;
+
+  --surface: #111c2e;
+  --surface-secondary: #1a2940;
+
+  --muted: #a1b1c7;
+  --muted-light: #71839d;
+
+  --border: #26364d;
+  --border-strong: #344760;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+
+  --shadow-card: 0 2px 8px rgb(0 0 0 / 15%);
+  --shadow-card-hover: 0 12px 30px rgb(0 0 0 / 25%);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-plex-mono);
+
+  --radius-card: var(--radius-card);
+}
+
+/* ========================================
+   Global Styles
+======================================== */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Form controls inherit the application font */
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* Better text selection */
+
+::selection {
+  background: #dbeafe;
+  color: #102a54;
+}
+
+/* Accessible keyboard focus */
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Subtle scrollbar */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ========================================
+   Accessibility
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
